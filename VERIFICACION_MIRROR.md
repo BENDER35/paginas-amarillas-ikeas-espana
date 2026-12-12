@@ -30,3 +30,4 @@ Proyecto: Páginas Amarillas de los IKEA de España.
   creado para este espejo) y variable `GITHUB_TOKEN` en GitLab CI.
 - Empujar referencias no crea commits nuevos, así que ambos sentidos
   terminan sin bucles: el segundo en llegar encuentra los mismos SHA.
+- **Nota sobre GitLab CI:** los pipelines de GitLab muestran `ci_quota_exceeded` (cuota de minutos de CI de la cuenta agotada): no es un fallo del código. El job `mirror-a-github` de `.gitlab-ci.yml` está definido y funcionará cuando haya minutos; mientras tanto el espejo GitLab → GitHub queda cubierto por el job programado de GitHub Actions y, en local, por `scripts/mirror_sync.sh`.
