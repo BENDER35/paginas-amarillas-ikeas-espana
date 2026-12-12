@@ -12,3 +12,21 @@ Este archivo se creó con un **commit realizado directamente en GitLab**
   `Mirror GitHub -> GitLab` de GitHub Actions.
 
 Proyecto: Páginas Amarillas de los IKEA de España.
+
+## Resultado de la verificación (12-12-2026)
+
+- **GitHub → GitLab: ✅ FUNCIONA.** El workflow `Mirror GitHub -> GitLab`
+  reflejó `main` y la etiqueta `v1.0.0` (commit `dbb5529`) en GitLab,
+  comprobado con `git ls-remote` (mismo SHA en ambos lados).
+- **GitLab → GitHub: ✅ FUNCIONA.** El commit `86095e1` de este archivo,
+  creado directamente en GitLab, se reflejó en GitHub con el job
+  `Espejo GitLab -> GitHub (programado)` (ejecución manual de prueba
+  del job programado cada 15 minutos; run en verde).
+- **CI de pruebas: ✅** el workflow `Probar (Java + .NET)` de GitHub
+  Actions pasó en verde en `main` y en `v1.0.0`. (Primer intento
+  falló por usar `/tmp/opencode` en CI; corregido con `mktemp`.)
+- **Tokens del espejo:** secreto `GITLAB_MIRROR_TOKEN` en GitHub
+  (token de proyecto de GitLab, scopes `api` + `write_repository`,
+  creado para este espejo) y variable `GITHUB_TOKEN` en GitLab CI.
+- Empujar referencias no crea commits nuevos, así que ambos sentidos
+  terminan sin bucles: el segundo en llegar encuentra los mismos SHA.
