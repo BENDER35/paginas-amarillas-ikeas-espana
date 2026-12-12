@@ -4,6 +4,7 @@
 set -u
 cd "$(dirname "$0")/.." || exit 1
 FALLOS=0
+TMPJSON="$(mktemp -d)"
 
 echo "=== 1) Compilar y probar la versión Java (Linux) ==="
 mkdir -p java/build
@@ -14,8 +15,8 @@ if javac -encoding UTF-8 -d java/build java/PaginasAmarillasIkeaEspana.java java
   echo "--- interactivo (buscar alcorcon / salir) ---"
   printf 'buscar alcorcon\nsalir\n' | java -cp java/build PaginasAmarillasIkeaEspana | head -20
   echo "--- JSON válido (Java) ---"
-  java -cp java/build PaginasAmarillasIkeaEspana --listar --json > /tmp/opencode/ikea-java.json || FALLOS=1
-  python3 -c "import json;d=json.load(open('/tmp/opencode/ikea-java.json'));assert len(d)>=40;print('JSON Java OK:',len(d),'contactos')" || FALLOS=1
+  java -cp java/build PaginasAmarillasIkeaEspana --listar --json > "$TMPJSON/ikea-java.json" || FALLOS=1
+  python3 -c "import json,sys;d=json.load(open(sys.argv[1]));assert len(d)>=40;print('JSON Java OK:',len(d),'contactos')" "$TMPJSON/ikea-java.json" || FALLOS=1
 else
   echo "FALLO: javac no compiló"; FALLOS=1
 fi
@@ -25,8 +26,8 @@ echo "=== 2) Compilar y probar la versión .NET (Windows) ==="
 if command -v dotnet >/dev/null 2>&1; then
   if dotnet build dotnet/PaginasAmarillasIkeaEspana/PaginasAmarillasIkeaEspana.csproj --nologo -v q; then
     dotnet run --project dotnet/PaginasAmarillasIkeaEspana/PaginasAmarillasIkeaEspana.csproj --no-build -- --probar || FALLOS=1
-    dotnet run --project dotnet/PaginasAmarillasIkeaEspana/PaginasAmarillasIkeaEspana.csproj --no-build -- --buscar madrid --json > /tmp/opencode/ikea-dotnet.json || FALLOS=1
-    python3 -c "import json;d=json.load(open('/tmp/opencode/ikea-dotnet.json'));assert len(d)>=5;print('JSON .NET OK:',len(d),'contactos')" || FALLOS=1
+    dotnet run --project dotnet/PaginasAmarillasIkeaEspana/PaginasAmarillasIkeaEspana.csproj --no-build -- --buscar madrid --json > "$TMPJSON/ikea-dotnet.json" || FALLOS=1
+    python3 -c "import json,sys;d=json.load(open(sys.argv[1]));assert len(d)>=5;print('JSON .NET OK:',len(d),'contactos')" "$TMPJSON/ikea-dotnet.json" || FALLOS=1
   else
     echo "FALLO: dotnet build no compiló"; FALLOS=1
   fi
